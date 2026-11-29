@@ -1385,3 +1385,65 @@ body.resizing * {
     border-left: 0;
   }
 }
+
+/* ------------------------------------------------------------------ highlighter */
+::highlight(sat-hl) {
+  background-color: #ffd84d;
+  color: #000;
+}
+::highlight(sat-hl-active) {
+  background-color: #ffa928;
+  color: #000;
+}
+.stem.hl-on {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M15.5 3.5l5 5L11 18l-5-5z' fill='%23ffd84d' stroke='%23000' stroke-width='1.4' stroke-linejoin='round'/><path d='M6 13l-3 3v4h4l3-3' fill='%23ffd84d' stroke='%23000' stroke-width='1.4' stroke-linejoin='round'/></svg>") 3 21, text;
+}
+.stem.hl-on ::selection {
+  background: rgba(255, 216, 77, 0.6);
+  color: #000;
+}
+.hl-menu {
+  position: fixed;
+  z-index: 60;
+  width: 190px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
+}
+.hl-menu button {
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.hl-menu button:hover,
+.hl-menu button:focus-visible {
+  background: var(--soft-2);
+  outline: none;
+}
+.hl-add {
+  position: fixed;
+  z-index: 60;
+  width: 120px;
+  height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffd84d;
+  color: #000;
+  font: inherit;
+  font-weight: 750;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+}

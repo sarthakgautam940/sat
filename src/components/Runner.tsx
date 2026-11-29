@@ -6,7 +6,9 @@ import { useSearchParams } from "next/navigation";
 import refSheet from "@/generated/ref.json";
 import { Blocks } from "./Content";
 import { DesmosPanel } from "./Desmos";
-import { IconArrowLeft, IconArrowRight, IconBookmark, IconBulb, IconCalc, IconCheck, IconEye, IconPause, IconPlay, IconSheet, IconStrike, IconX } from "./icons";
+import { useHighlighter } from "./Highlighter";
+import { highlightSupported } from "@/lib/highlights";
+import { IconArrowLeft, IconArrowRight, IconBookmark, IconHighlighter, IconBulb, IconCalc, IconCheck, IconEye, IconPause, IconPlay, IconSheet, IconStrike, IconX } from "./icons";
 import { byId, label, subByKey, subKeyOf, teach, type Teach } from "@/lib/bank";
 import { checkGridIn, cleanGridInput } from "@/lib/answer";
 import { createEngine, gapAfter, nextQuestion, recordAnswer, remainingInSet, shade, startWith, TARGET, type Engine, type Hooks } from "@/lib/engine";
@@ -194,6 +196,11 @@ function Session({ scope }: { scope: Scope }) {
     handle.addEventListener("pointercancel", end);
   };
   const [ref, setRef] = useState(false);
+  // highlighter: on in highlight mode, off in normal cursor mode; stays on across questions
+  const [canHighlight] = useState(() => highlightSupported());
+  const [hlMode, setHlMode] = useState(false);
+  const stemRef = useRef<HTMLDivElement>(null);
+  const hl = useHighlighter(stemRef, data ? current : null, hlMode);
   const [showWhy, setShowWhy] = useState(false);
   const [tally, setTally] = useState<Tally>(init.tally);
   // clock: when the question appeared, time spent paused, and when the current pause began
@@ -484,6 +491,17 @@ function Session({ scope }: { scope: Scope }) {
           </button>
         </div>
         <div className="rhead-r">
+          {canHighlight ? (
+            <button
+              className="icon-btn"
+              aria-pressed={hlMode}
+              onClick={() => setHlMode((v) => !v)}
+              aria-label={hlMode ? "Highlighter on: select text to highlight it. Click to go back to the normal cursor." : "Highlighter"}
+              title={hlMode ? "Highlighter on: select text to highlight it. Click to go back to the normal cursor." : "Highlighter: select text in the question to highlight it"}
+            >
+              <IconHighlighter />
+            </button>
+          ) : null}
           <button className="icon-btn" aria-pressed={ref} onClick={() => setRef((v) => !v)} aria-label="Reference sheet" title="Reference sheet">
             <IconSheet />
           </button>
@@ -532,7 +550,9 @@ function Session({ scope }: { scope: Scope }) {
                       Paused. Click to resume.
                     </button>
                   ) : null}
-                  <Blocks blocks={data.stem} />
+                  <div ref={stemRef} className={`stem${hlMode ? " hl-on" : ""}`} {...hl.handlers}>
+                    <Blocks blocks={data.stem} />
+                  </div>
                   {data.type === "mc" ? (
                     <div className="choices">
                       {data.choices.map((ch) => {
@@ -727,6 +747,7 @@ function Session({ scope }: { scope: Scope }) {
           <DesmosPanel visible={calc} />
         </aside>
       </div>
+      {hl.overlay}
     </div>
   );
 }

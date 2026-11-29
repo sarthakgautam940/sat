@@ -42,6 +42,13 @@ export const IconSheet = (p: P) => (
     <path d="M14 2.5v6h6M8 13h8M8 17h5" />
   </Svg>
 );
+export const IconHighlighter = (p: P) => (
+  <Svg {...p}>
+    <path d="M15.5 4.5l4 4L11 17l-4-4z" />
+    <path d="M7 13l-2.5 2.5v3h3L10 16" />
+    <path d="M14 21h7" />
+  </Svg>
+);
 export const IconBookmark = ({ filled, ...p }: P & { filled?: boolean }) => (
   <Svg {...p}>
     <path d="M6 3.5h12v17l-6-4-6 4z" fill={filled ? "currentColor" : "none"} />
