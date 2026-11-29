@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createEngine, gapAfter, nextQuestion, recordAnswer, remainingInSet, setRandom, startWith, type Engine, type Hooks } from "./engine";
+import { createEngine, gapAfter, keepKnown, nextQuestion, recordAnswer, remainingInSet, setRandom, startWith, type Engine, type Hooks } from "./engine";
 
 // The app masters a question with one correct first try, but the scheduler supports more;
 // these tests use five so the spacing between repeats gets a real workout.
@@ -191,5 +191,27 @@ describe("mastery scheduler", () => {
     h.answer(e, nextQuestion(e, hooks)!, true);
     expect(nextQuestion(e, hooks)).toBeNull();
     expect(remainingInSet(e)).toBe(1);
+  });
+
+  it("drops questions the bank no longer has from a saved session", () => {
+    const saved: Engine = {
+      pool: ["a", "gone1", "b"],
+      active: [
+        { id: "gone2", due: 0, left: 1, seen: 1 },
+        { id: "c", due: 3, left: 1, seen: 0 },
+      ],
+      step: 2,
+      recent: ["gone2", "c"],
+      done: ["gone3", "d"],
+      window: 6,
+    };
+    const known = (id: string) => !id.startsWith("gone");
+    const e = keepKnown(saved, known);
+    expect(e.pool).toEqual(["a", "b"]);
+    expect(e.active.map((s) => s.id)).toEqual(["c"]);
+    expect(e.recent).toEqual(["c"]);
+    expect(e.done).toEqual(["d"]);
+    expect(e.step).toBe(2);
+    expect(saved.pool).toHaveLength(3); // the saved copy is left alone
   });
 });

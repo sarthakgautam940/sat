@@ -127,7 +127,7 @@ M30b 2c6f214f Geometric sequence nth term
 M31a 9b5b23fc 201 percent of x is linear
 M31b af142f8d Compound vs linear accounts
 ## 32 Percent increase and decrease
-M32a 5267c3c7 Increase BY 400 percent equals 60
+M32a 98818acf Increase BY 131 percent means multiplier 2.31
 M32b 0ea56bb2 Percent increase double next year's
 ## 33 Reverse percentages
 M33a a0b165f8 Reverse percent increase to original
@@ -151,11 +151,11 @@ M37b 42f8e4b4 Smallest factor of a cubic (factor out GCF)
 M37c e51bf5b1 Which quadratic has factor x+2b (parameter)
 M37d ffdbcad4 Factored form constraints, which must be integer
 ## 38 Discriminant and number of solutions
-M38a 03ff48d2 No real solution, least integer constant (discriminant, expand first)
+M38a 46308566 No real solution, largest integer q (rearrange, two-sided discriminant bound)
 M38b 3d12b1e0 Exactly one solution, find c (discriminant = 0)
 M38c 6011a3f8 Value of b giving more than one real solution
 ## 39 Quadratic formula
-M39a 041eda89 Quadratic formula form, find k under radical
+M39a 5da5c665 Greatest solution by quadratic formula (a=4, irrational roots)
 ## 40 Sum and product of solutions
 M40a 2c05d312 Product of solutions with parameters (Vieta)
 M40b 5edc8c98 Sum of solutions with parameters (Vieta)
@@ -209,7 +209,7 @@ M49e 5b4757df Parallel segment in right triangle with area
 M49f 694b7fce Nested right triangles with radicals, area
 ## 50 Proving congruence and similarity
 M50a 7a11ceea Is info sufficient for congruence (I/II)
-M50b 7ce2e728 Which info proves similarity (I/II/III)
+M50b 1dc7e423 Which info proves similarity (third angle via angle sum, mismatched labels)
 M50c 901c3215 Which info proves congruence (AAS)
 ## 51 Special right, isosceles and equilateral triangles
 M51a 1dacfb94 Isosceles triangle with parallel midsegment and 30 degree angle
@@ -340,32 +340,33 @@ M77b da978ee6 Doubling sample size shrinks margin of error
 ## 1 Central Ideas: main idea
 R1a 881ba6f1 Main idea of a humanities argument (reputation vs importance)
 R1b f7bd14de Main idea in an "Although X, Y" scholarly debate
-R1c 16025337 Main idea of a poem
+R1c 8d88740e What happens in a Shakespeare drama excerpt (feigned grief, shifted blame)
 ## 2 Central Ideas: details and implications
 R2a 1c69ff20 Stated detail: why a discovery was significant
 R2b 458b4a11 Why a finding mattered (rules out alternative explanation)
 R2c 36e2868f Implicit claim in dense classic prose
 R2d 5869a196 Which question would test the validity of a claim
+R2e 2b252bbd Relationship between two concepts where contrast framing hides dependence
 ## 3 Central Ideas: perspectives and characters
-R3a 8f3a200e Which statement researchers would agree with
+R3a c5cba39c Which statement researchers would agree with about a proposed strategy
 R3b daa90829 What a literary character would agree with about another
 R3c dcca0dfc Characterization from a literary passage
 R3d 303537cf How a character responds in a drama excerpt
 ## 4 Evidence: finding that supports
-R4a 22e4d633 Finding that would support a science hypothesis
+R4a ebe1eabd Finding that links a trait to the hypothesized cause (whale size and foraging habitat)
 R4b 09775cbf Finding from a two-condition experiment that supports a conclusion
 R4c 4fc9a13a Finding that supports a humanities scholar's claim
 R4d 3a489e1e Detail that would illustrate an underlined claim
 ## 5 Evidence: finding that weakens or explains
-R5a 2584bcfb Finding that would weaken a student's conclusion
+R5a 2398ffbf Finding that weakens a conclusion by offering an alternative cause
 R5b 0d7f4966 Statement that would weaken researchers' claim about fossils
 R5c 5b74feb9 Finding that weakens an opposing (traditional) view
-R5d 7575e417 Finding that would account for a discrepancy
+R5d 8e22efd9 Finding that accounts for a widening cost gap (underlined sentence)
 ## 6 Evidence: quotations
 R6a 66fd248a Quotation from a poem that illustrates a claim
 R6b 4ef17800 Quotation from a play (Shakespeare) that illustrates a claim
 R6c c538954d Quotation from a novel that illustrates a claim
-R6d e946a32e Quotation from a scholar that supports a student's claim
+R6d 2903668a Historian quotation that supports a two-part student claim (temple acoustics)
 R6e 378c66d5 Quotation that challenges an underlined claim
 ## 7 Evidence: describing data
 R7a 2c06139b Table data that support a conclusion
@@ -375,7 +376,7 @@ R7d 629fb8a9 Conclusion supported by both the text and the table
 ## 8 Evidence: completing the text with data
 R8a 43f4013a Complete a statement using a table (partial vs full support)
 R8b 54be8f96 Complete an example by finding the matching table row
-R8c 3430be35 Complete a statement using a grouped graph
+R8c 46a31ca1 Complete a hypothesis with the relevant cross-group graph comparison
 R8d 69d913d1 Graph completion with a negated, carefully limited claim
 ## 9 Inferences: conditional reasoning
 R9a 09d942c6 Complete an "if X, then ___" prediction about an experiment
@@ -383,12 +384,12 @@ R9b 8e6a96f5 Conditional on a hypothesis: adaptations must be to something else
 R9c a44c7bd4 Scoped claim "to the extent that..."
 R9d cac82f9b What either of two explanations implies
 ## 10 Inferences: reconciling evidence and chronology
-R10a 9391b7cc Reconcile two dates that are both assumed correct
+R10a b9a3941b Dates that imply independent origin rather than diffusion
 R10b e9521fd1 Chronology from linguistic and archaeological evidence
 R10c 5c7e0d62 What an earlier source would not have contained
 ## 11 Inferences: research design and limitations
 R11a f39507a3 Design limitation: no possible control group
-R11b 5632ffb4 Method could produce a false difference
+R11b 58817765 Confound makes a proposed marker unreliable (microplastics migrate downward)
 R11c 45c03837 Explain a negligible difference between conditions
 ## 12 Inferences: challenging assumptions
 R12a 55688b3c Evidence that casts doubt on an assumption
@@ -399,6 +400,7 @@ R13a b603f00b Hypothesis from a known property (mechanism)
 R13b d1539546 Two-sided conclusion: effect depends on location
 R13c 0dba14e6 Compare which costs changed more from given data
 R13d 7bdf094b Trade-off of a literal translation (literary)
+R13e 8209f485 Weigh three explanations against several findings for a hedged conclusion
 # Craft and Structure
 ## 14 Words in Context: most nearly means
 R14a 6557f7fc Vocabulary in context
@@ -471,7 +473,7 @@ R19a 03c9f327 Main purpose of a literary prose excerpt
 R19b 5f56fdec Main purpose of a poem
 R19c c61a7c4a Main purpose of a science text (cautionary framing)
 ## 20 Text Structure: function of a part
-R20a 662ebff2 Function of underlined portion: why researchers didn't dismiss an idea
+R20a de059199 Function of underlined portion: problem that motivated an alternative approach
 R20b 1f2d6173 Function of underlined portion: scholarship approach being critiqued
 R20c df46a2ee Function of underlined phrase in fiction (qualifies)
 R20d 0f2933b9 Function of underlined portion in a play
@@ -496,9 +498,10 @@ R24a 5e4e082c Which question the two research teams would disagree about
 R24b a87c3925 What both teams would agree on if aware of both experiments
 ## 25 Cross-Text: applying one text to the other
 R25a 1917ba9a Apply Text 1's model to explain Text 2's results
+R25b 9828ab3d Critic's framework in Text 2 applied to a novel excerpt in Text 1
 # Expression of Ideas
 ## 26 Transitions: contrast and concession
-R26a edf30612 Contrast: "by contrast"
+R26a b5ed1a8b Contrast with a general tendency: "by contrast"
 R26b 9dc4e640 Concession after a negative: "that said"
 R26c a7a944ed Mid-sentence "though" contrasting with prior sentence
 R26d 176edca6 Concession: "granted"
@@ -520,7 +523,7 @@ R29b f5149550 Purpose: "to that end"
 R29c 42e6cc83 Inference from prior sentence: "then"
 ## 30 Transitions: similarity and alternative
 R30a 4d2736f0 Parallel technique: "similarly"
-R30b 9502ec65 Another method: "alternatively"
+R30b e225cf02 Contrasting alternative behavior: "alternatively"
 ## 31 Transitions: sequence and summary
 R31a 332e75bf Final takeaway: "ultimately"
 R31b 2b08f514 Repeated pattern over time: "again and again"
@@ -533,12 +536,12 @@ R33b 56b000d0 Goal: emphasize a study's aim
 R33c 8d1ddd1b Goal: present a study and its methodology
 ## 34 Rhetorical Synthesis: compare and contrast
 R34a 459df2ba Goal: compare two hypotheses
-R34b de01ccef Goal: contrast two things
+R34b 8e9e473d Goal: compare two groups (compare the right two things)
 R34c e98b1690 Goal: compare disadvantages of two options
 R34d 19b08ead Goal: emphasize the significance of a similarity
 R34e 5fa51c86 Goal: emphasize relative sizes (numbers)
 ## 35 Rhetorical Synthesis: generalize, explain and describe
-R35a 0acc26b2 Goal: make AND support a generalization
+R35a 7f5715e4 Goal: make AND support a claim about a hypothesis's applicability
 R35b ee51ad04 Goal: explain why (cause and purpose)
 R35c b07a7634 Goal: describe a process
 R35d ec03f090 Goal: use an example to illustrate a form
@@ -552,14 +555,14 @@ R37a 07456405 Goal: refute a claim
 R37b e8494245 Goal: use a quotation to challenge an explanation
 # Standard English Conventions
 ## 38 Boundaries: joining independent clauses
-R38a 0fa289a7 Two independent clauses: period, not comma splice
+R38a 4b424102 Supplementary phrase belongs to the second sentence (period)
 R38b 7ce4ee13 Comma plus coordinating conjunction between clauses
 R38c a9e5b788 "; rather," joining clauses
 R38d 235c8338 That-clause as subject, semicolon after the full clause
 R38e 615f001e Sentence beginning with "Because" that is complete
-R38f 886dc9f9 Participial phrase must start a new sentence
+R38f 952fd392 Participial phrase with an internal semicolon list starts a new sentence
 ## 39 Boundaries: however, though and other interrupters
-R39a 1ee4485c "however" inside one clause takes commas on both sides
+R39a 5cc69ee1 "however" inside one clause before a participial phrase, commas both sides
 R39b b771d175 "however" ends the first clause, then semicolon
 R39c c15069eb "however" then colon introducing a list
 R39d 21e58a83 "though" ends a clause, then semicolon
@@ -574,7 +577,7 @@ R40b e9aee0d8 Colon before a noun-phrase explanation
 R40c 435809d8 Nonessential phrase then colon before explanation
 ## 41 Boundaries: dashes and parentheses
 R41a 109d5bbb Paired dashes around an appositive (match the opening dash)
-R41b 626a1642 Closing dash pairs with an earlier dash
+R41b aacddbd8 Closing dash after a list pairs with an earlier dash
 R41c 6e071432 Nonessential example set off by comma then dash
 R41d 83898524 Closing parenthesis then dash
 ## 42 Boundaries: semicolons in lists
@@ -601,7 +604,7 @@ R45e c91ef0f0 Gerund-phrase subject takes a singular verb
 R45f ae439895 Plural subject separated by a parenthetical list
 R45g 16740ab4 Singular subject buried under a long relative clause
 ## 46 Grammar: pronouns
-R46a 908a76b8 Pronoun "it" for a singular noun after dashes
+R46a 99dedf36 Pronoun "it" for a singular noun after dashes
 R46b 0bcb4417 Plural possessive pronoun with a distant antecedent
 R46c 2cb1ee22 "its" for a singular place noun
 ## 47 Grammar: possessives and plurals
@@ -620,7 +623,7 @@ R49b 512f0ac9 Infinitive of purpose after a complete clause
 R49c 9127635a Participial phrase "having referred" before main clause
 R49d f768090a "including" phrase when the main verb comes later
 R49e 1a61e2ae Comma marks the end of a fronted subject phrase
-R49f 3a1239d2 Nonfinite verb when the sentence already has a main verb
+R49f 505054e3 Participle before a dash interruption and a later main verb
 R49g a75d5984 Main verb after a long dash-enclosed subject
 ## 50 Grammar: verb tense
 R50a 3daf126e Future tense for a predicted result

@@ -87,6 +87,17 @@ export function createEngine(pool: string[], hooks: Hooks | Need, window = WINDO
   return { pool: clean, active: [], step: 0, recent: [], done: [], window };
 }
 
+/** A saved session without the questions that are no longer in the bank (replaced in an update). */
+export function keepKnown(e: Engine, known: (id: string) => boolean): Engine {
+  return {
+    ...e,
+    pool: e.pool.filter(known),
+    active: e.active.filter((slot) => known(slot.id)),
+    recent: e.recent.filter(known),
+    done: e.done.filter(known),
+  };
+}
+
 function fill(e: Engine, h: Hooks, limit: number) {
   while (e.active.length < limit && e.pool.length) {
     const id = e.pool.shift()!;

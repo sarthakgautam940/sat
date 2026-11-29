@@ -380,11 +380,11 @@
     "trap": "Using the coefficients before moving every term to one side."
   },
   "m39": {
-    "what": "The quadratic formula and matching its result to a given form.",
+    "what": "The quadratic formula: exact solutions, including irrational ones.",
     "how": [
-      "x = (−b ± √(b² − 4ac)) / (2a).",
-      "Simplify the radical and divide every term by the common factor.",
-      "Match the structure of the given form to read off the requested constant."
+      "Write the equation as ax² + bx + c = 0 and read a, b, and c with their signs.",
+      "x = (−b ± √(b² − 4ac)) / (2a). Simplify the radical and divide every term by any common factor.",
+      "For the greatest solution take + when a > 0 (the least, −); to match a given form, read the requested constant off it."
     ],
     "desmos": "Graph the quadratic, read the zeros, and compare them with the decimal value of each choice.",
     "trap": "Forgetting that the whole numerator, including −b, is over 2a."

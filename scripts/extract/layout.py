@@ -23,6 +23,8 @@ MARGIN = 18.0
 RIGHT = 594.0
 
 BOLD, ITAL, REG, SANS = "math:f1350", "math:f2307", "math:f11398", "math:f2408"
+# punctuation set in body text (in newer exports these come from a fallback font)
+TEXT_PUNCT = set("\u2018\u2019\u201c\u201d\u2014\u2013\u2026")
 
 
 # ---------------------------------------------------------------- utilities
@@ -204,7 +206,7 @@ def build_items(page, pidx, fam, style_of):
     for c in page["chars"]:
         it = Item("char", c, c.bbox, pidx)
         it.u = c.u
-        st = style_of(c.font)
+        st = style_of(c.font, c)
         it.style = st
         if st == "fig" or c.rot:
             it.role = "fig"
@@ -431,20 +433,48 @@ class Builder:
                                 break
         # math and inline images: attach to the nearest text line
         loose = [i for i in items if i.line is None and i.kind in ("glyph", "rule", "image", "path", "char")]
+        # A piece of math sitting well inside a text line's reach (its center within 7pt of
+        # the line's math axis) belongs to that line. Every other piece (the top of a small
+        # exponent on a tall fraction, a radical's overbar reaching toward the line above,
+        # any bar) joins the placed math it touches, nearest first, so an expression stays
+        # whole even where it pokes toward another line, and math from two lines that
+        # happens to touch stays on its own lines.
+        votes, firm = {}, []
         for it in loose:
+            ln, d = self._nearest(it, lines)
+            if ln is None or (it.kind == "image" and (it.bbox[3] - it.bbox[1]) > 30 and not self._near_text(ln, it.bbox)):
+                continue
+            votes[id(it)] = ln
+            if d <= 7.0 and it.kind != "rule":
+                firm.append(it)
+        for it in firm:
+            it.line = votes[id(it)]
+            it.line.items.append(it)
+        self._attach_touching(items, loose, votes)
+        # pieces touching nothing placed go to the line nearest them, as before
+        for it in loose:
+            if it.line is None and it.kind != "rule" and id(it) in votes:
+                it.line = votes[id(it)]
+                it.line.items.append(it)
+        self._attach_touching(items, loose, votes)
+        # a bar still loose goes with the math under or over it; else the nearest line
+        for it in loose:
+            if it.kind != "rule" or it.line is not None:
+                continue
             b = it.bbox
-            cy = (b[1] + b[3]) / 2
-            best, bd = None, 1e9
-            for ln in lines:
-                if ln.page != it.page:
-                    continue
-                d = abs((ln.base - 2.6) - cy)
-                lo, hi = ln.base - 12.0, ln.base + 7.5
-                if lo <= cy <= hi and d < bd:
-                    best, bd = ln, d
-            if best is not None and not (it.kind == "image" and (b[3] - b[1]) > 30 and not self._near_text(best, b)):
-                it.line = best
-                best.items.append(it)
+            touching = collections.Counter(
+                g.line for g in items
+                if g.kind in ("glyph", "path") and isinstance(g.line, Line) and g.page == it.page
+                and g.bbox[0] < b[2] - 0.3 and g.bbox[2] > b[0] + 0.3
+                and (-0.5 < g.bbox[1] - b[3] < 3.0 or -0.5 < b[1] - g.bbox[3] < 3.0)
+            )
+            if len(touching) == 1:
+                ln = next(iter(touching))
+                it.line = ln
+                ln.items.append(it)
+            else:
+                self._attach_nearest(it, lines)
+        self._attach_touching(items, loose, votes)
         # leftovers become display lines (grouped by vertical overlap)
         rest = [i for i in items if i.line is None and i.kind in ("glyph", "rule", "image", "path", "char")]
         rest.sort(key=lambda i: (i.page, i.bbox[1]))
@@ -458,6 +488,7 @@ class Builder:
                     break
             else:
                 groups.append(dict(page=it.page, items=[it], box=it.bbox))
+        groups = self._join_fractions(groups)
         for g in groups:
             ln = Line(g["box"][3], g["page"])
             ln.virtual = True
@@ -466,6 +497,95 @@ class Builder:
                 ln.items.append(it)
             lines.append(ln)
         return lines
+
+    @staticmethod
+    def _join_fractions(groups):
+        """Display math groups that a fraction bar connects (a numerator or denominator a
+        little more than a point from its bar) are one expression."""
+        def bridged(g, h):
+            if g["page"] != h["page"]:
+                return False
+            for r in g["items"]:
+                if r.kind != "rule":
+                    continue
+                rb = r.bbox
+                for it in h["items"]:
+                    b = it.bbox
+                    if b[0] < rb[2] and b[2] > rb[0] and (-0.5 < b[1] - rb[3] < 3.5 or -0.5 < rb[1] - b[3] < 3.5):
+                        return True
+            return False
+
+        merged = True
+        while merged:
+            merged = False
+            for a in range(len(groups)):
+                for b in range(a + 1, len(groups)):
+                    g, h = groups[a], groups[b]
+                    if bridged(g, h) or bridged(h, g):
+                        gb, hb = g["box"], h["box"]
+                        g["items"].extend(h["items"])
+                        g["box"] = (min(gb[0], hb[0]), min(gb[1], hb[1]), max(gb[2], hb[2]), max(gb[3], hb[3]))
+                        del groups[b]
+                        merged = True
+                        break
+                if merged:
+                    break
+        return groups
+
+    @staticmethod
+    def _nearest(it, lines):
+        """The text line whose math axis is nearest the item's center, within reach, and how
+        far from that axis the center is."""
+        b = it.bbox
+        cy = (b[1] + b[3]) / 2
+        best, bd = None, 1e9
+        for ln in lines:
+            if ln.page != it.page:
+                continue
+            d = abs((ln.base - 2.6) - cy)
+            lo, hi = ln.base - 12.0, ln.base + 7.5
+            if lo <= cy <= hi and d < bd:
+                best, bd = ln, d
+        return best, bd
+
+    def _attach_nearest(self, it, lines):
+        best, _ = self._nearest(it, lines)
+        b = it.bbox
+        if best is not None and not (it.kind == "image" and (b[3] - b[1]) > 30 and not self._near_text(best, b)):
+            it.line = best
+            best.items.append(it)
+
+    @staticmethod
+    def _attach_touching(items, cands, votes=None):
+        """Loose math (glyphs, and bars between them) joins the line of attached math it
+        touches: within 1.5pt across and 1pt up or down. Touching math on its own nearest
+        line (votes) wins; otherwise the closest."""
+        kinds = ("glyph", "path", "rule")
+        placed = [g for g in items if g.kind in kinds and isinstance(g.line, Line)]
+        todo = [g for g in cands if g.line is None and g.kind in kinds]
+        changed = True
+        while changed and todo:
+            changed = False
+            for g in list(todo):
+                b = g.bbox
+                best, bd = None, 1e9
+                own = votes.get(id(g)) if votes and g.kind != "rule" else None  # a bar's own line means nothing
+                for p in placed:
+                    if p.page != g.page:
+                        continue
+                    q = p.bbox
+                    dx = max(q[0] - b[2], b[0] - q[2], 0.0)
+                    dy = max(q[1] - b[3], b[1] - q[3], 0.0)
+                    if dx <= 1.5 and dy <= 1.0:
+                        score = dx + dy - (100.0 if p.line is own else 0.0)
+                        if score < bd:
+                            best, bd = p.line, score
+                if best is not None:
+                    g.line = best
+                    best.items.append(g)
+                    placed.append(g)
+                    todo.remove(g)
+                    changed = True
 
     def _near_text(self, ln, b):
         return any(c.kind == "char" and abs(c.bbox[2] - b[0]) < 6 or abs(b[2] - c.bbox[0]) < 6 for c in ln.items if c.kind == "char")
@@ -499,12 +619,24 @@ class Builder:
                 for k, i in enumerate(run):
                     if i.kind == "rule" and (i.bbox[0] < gx0 - 2.5 or i.bbox[2] > gx1 + 2.5):
                         run[k] = trimmed_rule(i, max(i.bbox[0], gx0 - 1.0), min(i.bbox[2], gx1 + 1.0))
+            # every bar is a fraction bar or overbar (math under it) or a sign (math beside
+            # it); one with neither was attached to the wrong line
+            marks = [i.bbox for i in run if i.kind in ("glyph", "image", "path")]
+            for i in run:
+                if i.kind != "rule":
+                    continue
+                b = i.bbox
+                under = any(m[0] < b[2] and m[2] > b[0] and -0.5 < m[1] - b[3] < 4.0 for m in marks)
+                beside = any(m[1] < b[3] + 2.0 and m[3] > b[1] - 2.0 and (0 <= m[0] - b[2] < 3.0 or 0 <= b[0] - m[2] < 3.0) for m in marks)
+                if not under and not beside:
+                    self.warn.append(f"stray bar {round(b[2] - b[0], 1)}pt wide near y={round(b[1])}")
             box = bbox_union(i.bbox for i in run)
             w, h, x0, y0, body = self.svg.render(run, box, pad=0.4)
             va = -((y0 + h) - base) / EM if not ln.virtual else None
             out.append(dict(m=body, w=round(w / EM, 3), h=round(h / EM, 3), va=round(va, 3) if va is not None else None, x0=x0, x1=x0 + w))
             run.clear()
 
+        prev = None  # the previous text character, for word gaps drawn without a space
         for it in its:
             if it.kind == "char" and it.style in ("r", "b", "i"):
                 flush()
@@ -513,6 +645,16 @@ class Builder:
                     flags += "u"
                 flags += it.script
                 u = it.u
+                # some exports position words apart instead of drawing a space: spacing
+                # between letters is ~0em and a word gap ~0.25em, so 0.15em means a space
+                if (
+                    prev is not None and out and "t" in out[-1] and u.strip() and prev.u.strip()
+                    and not out[-1]["t"].endswith(" ")
+                    and abs(it.obj.y - prev.obj.y) < 0.5
+                    and it.obj.x - (prev.obj.x + prev.obj.adv) > 0.15 * EM * it.obj.size / 0.9
+                ):
+                    out[-1]["t"] += " "
+                prev = it
                 if out and "t" in out[-1] and out[-1].get("f", "") == flags:
                     out[-1]["t"] += u
                     out[-1]["x1"] = it.bbox[2]
@@ -799,6 +941,16 @@ def main():
     libd = pickle.load(open(os.path.join(cache, "lib.pkl"), "rb"))
     lib, images = libd["paths"], libd["images"]
     fam = families(cache)
+    # Older exports have their own italic family; newer ones fold it in with the chart fonts.
+    merged_italic = ITAL not in set(fam.values())
+    chart_glyphs = set()
+    if merged_italic:
+        for nm in ("math", "rw"):
+            dd = pickle.load(open(os.path.join(cache, f"{nm}.pkl"), "rb"))
+            for pg in dd["pages"]:
+                for ch in pg["chars"]:
+                    if ch.glyph and "OpenSans" in dd["fonts"].get(ch.font, ""):
+                        chart_glyphs.add(ch.glyph)
     taxonomy = load_taxonomy(tax_path)
     data_dir = os.path.dirname(os.path.abspath(tax_path))
     tex = {}
@@ -829,8 +981,15 @@ def main():
         pages = d["pages"]
         fonts = d["fonts"]
 
-        def style_of(fid, name=name):
+        def style_of(fid, c=None, name=name):
             root = fam.get(f"{name}:{fid}")
+            if merged_italic and root == SANS and "OpenSans" not in fonts.get(fid, "") and c is not None:
+                # Newer exports merge italic body text, curly quotes and dashes, and the chart
+                # fonts into one family (they share a few glyph shapes). Only a glyph a real
+                # chart font uses is chart text; quotes and dashes are regular; the rest italic.
+                if c.glyph and c.glyph in chart_glyphs:
+                    return "fig"
+                return "r" if c.u in TEXT_PUNCT else "i"
             if root == BOLD:
                 return "b"
             if root == ITAL:

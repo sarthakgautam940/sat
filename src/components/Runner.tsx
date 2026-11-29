@@ -11,7 +11,7 @@ import { highlightSupported } from "@/lib/highlights";
 import { IconArrowLeft, IconArrowRight, IconBookmark, IconHighlighter, IconBulb, IconCalc, IconCheck, IconEye, IconPause, IconPlay, IconSheet, IconStrike, IconX } from "./icons";
 import { byId, label, subByKey, subKeyOf, teach, type Teach } from "@/lib/bank";
 import { checkGridIn, cleanGridInput } from "@/lib/answer";
-import { createEngine, gapAfter, nextQuestion, recordAnswer, remainingInSet, shade, startWith, TARGET, type Engine, type Hooks } from "@/lib/engine";
+import { createEngine, gapAfter, keepKnown, nextQuestion, recordAnswer, remainingInSet, shade, startWith, TARGET, type Engine, type Hooks } from "@/lib/engine";
 import { loadQuestion, type QData } from "@/lib/data";
 import { needFor, readiness, recordAttempt, setMark, toggleBookmark, type Mode } from "@/lib/progress";
 import { fillersFor, modeOf, poolFor, scopeFromParams, scopeHref } from "@/lib/scope";
@@ -106,9 +106,11 @@ function initSession(scope: Scope): Init {
   const saved = s.session;
   let engine: Engine;
   let tally: Tally = { answered: 0, correct: 0, mastered: 0 };
-  const resumed = !review && !!saved && sameScope(saved.scope, scope) && !scope.start && remainingInSet(saved.engine) > 0;
-  if (saved && resumed) {
-    engine = saved.engine;
+  // a session saved before an update may name questions the bank no longer has
+  const savedEngine = saved ? keepKnown(saved.engine, (id) => byId.has(id)) : null;
+  const resumed = !review && !!saved && !!savedEngine && sameScope(saved.scope, scope) && !scope.start && remainingInSet(savedEngine) > 0;
+  if (saved && savedEngine && resumed) {
+    engine = savedEngine;
     tally = { answered: saved.answered, correct: saved.correct, mastered: 0 };
   } else {
     engine = createEngine(scopeIds, need);

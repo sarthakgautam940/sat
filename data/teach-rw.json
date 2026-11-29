@@ -216,13 +216,13 @@
     "trap": "A point only one text discusses."
   },
   "r25": {
-    "what": "Applying one text's model or claim to the other's results.",
+    "what": "Applying one text's model, claim, or framework to the other text.",
     "how": [
-      "State the model from Text 1 in one sentence.",
-      "Apply it to each condition in Text 2 and predict the outcome.",
-      "Choose the explanation that uses the model's logic."
+      "State the model or framework in one sentence (it can come from either text).",
+      "Apply it to what the other text describes: each condition, result, or scene.",
+      "Choose the answer its author would give, using the model's own logic."
     ],
-    "trap": "An explanation that ignores the model."
+    "trap": "An answer that ignores the model, or that fits the other text but not the model's logic."
   },
   "r26": {
     "what": "Transitions of contrast and concession.",

@@ -1,6 +1,6 @@
 # SAT Bank
 
-A mastery question bank for the hardest SAT questions: 246 Math and 235 Reading and Writing, every one exactly as the College Board question bank exports it (same wording, math, tables, and figures), organized into 127 patterns. A question is mastered once you get it right on the first try.
+A mastery question bank for the hardest SAT questions: 246 Math and 238 Reading and Writing, every one exactly as the College Board question bank exports it (same wording, math, tables, and figures), organized into 127 patterns. 27 of them come from a later College Board release of newer questions (see [Where the content comes from](#where-the-content-comes-from)). A question is mastered once you get it right on the first try.
 
 ## Run it
 
@@ -32,7 +32,7 @@ One-time setup: in the Vercel project, open Storage and connect Upstash for Redi
 - **Mastery.** A question is mastered once you get it right on the first try. A miss comes back after 2 other questions until you get it right that way. A miss you fix on a later try counts as right in your stats but still comes back once for a clean first try, so clicking through the choices can't master anything. Final check is an optional second pass over mastered questions before the test; a miss there takes the mastery away.
 - **Spacing** (`src/lib/engine.ts`, `readiness` in `src/lib/progress.ts`). After a miss, a question needs 2 other questions in between (or an hour) before another try counts. This comes from the saved answer log, so it holds across sessions, reloads, and clicking a tile again: opening a question before it is ready shows your last try and records nothing. When everything left in a set is waiting, the session mixes in a question from the same topic instead of repeating one early. The scheduler also supports needing several correct answers per question (`TARGET`, with gaps of 3, 5, 8, then 12 others between them); the app uses one.
 - **Look.** White on black: every gray is the exact inverse of the original black-on-white palette, figures and math draw in the text color, raster images are inverted, and Desmos uses its inverted colors.
-- **Feedback.** A right answer turns green at once. A wrong one turns red and the question stays open: try again as many times as you like; the answer and explanation appear only if you press Reveal solution. Fix it yourself and the mark switches to green and it counts as right in your stats (a typo shouldn't wreck analytics). It stays a miss if you reveal the answer or move on, or if you press Mark for study on any result. Mastery is stricter: only a clean first try adds toward the 5, so a fixed miss still comes back after 2 other questions. These outcomes (`marks` in the saved state, `countsRight` in `src/lib/progress.ts`) sync across devices. Solve again (on every result) and Clear tries (while trying) wipe the screen clean to redo a question; a clean round only changes something if it fixes an unrevealed miss. Nothing moves on by itself: the Next question button (pinned to the bottom of the screen) or Enter goes to the next one. Keys A to D or 1 to 4 answer.
+- **Feedback.** A right answer turns green at once. A wrong one turns red and the question stays open: try again as many times as you like; the answer and explanation appear only if you press Reveal solution. Fix it yourself and the mark switches to green and it counts as right in your stats (a typo shouldn't wreck analytics). It stays a miss if you reveal the answer or move on, or if you press Mark for study on any result. Mastery is stricter: only a clean first try counts toward it, so a fixed miss still comes back after 2 other questions. These outcomes (`marks` in the saved state, `countsRight` in `src/lib/progress.ts`) sync across devices. Solve again (on every result) and Clear tries (while trying) wipe the screen clean to redo a question; a clean round only changes something if it fixes an unrevealed miss. Nothing moves on by itself: the Next question button (pinned to the bottom of the screen) or Enter goes to the next one. Keys A to D or 1 to 4 answer.
 - **The bank is the home page.** In the side rail, each topic shows how many of its questions you've answered right and a bar for how much of it is mastered.
 - **Practice.** Click a tile to practice that pattern starting from that question (a green check or red X in its corner shows how the last try went), or use Practice this topic, Practice all, Bookmarked, or Missed. Bookmarked and Missed open as lists in the bank's format (`/?list=bookmarked`, `/?list=missed`): click a question to start there, and Next question goes through the rest in the list's order, once each, ending at the end of the list (Start from the first goes through all of them). They include mastered questions; a review never changes mastery. Missed holds the questions whose last try is still red, so fixing one takes it off. Once questions are mastered, Final check runs one more pass over them; a miss takes the mastery away until you get it right again.
 - **Highlighter** (`src/lib/highlights.ts`, `src/components/Highlighter.tsx`). The marker button in the top bar switches between highlight mode and the normal cursor. In highlight mode, selecting text in the passage or question highlights it (with a mouse, on release; on a touch screen, with the Highlight button that appears); overlapping highlights merge. Clicking a highlight in either mode offers Remove highlight or Remove all highlights. Highlights are kept per question in this browser, as character offsets drawn with the CSS Custom Highlight API, so they never change the page itself.
@@ -45,24 +45,37 @@ One-time setup: in the Vercel project, open Storage and connect Upstash for Redi
 | File | What it is |
 |---|---|
 | `taxonomy.txt` | Sections, categories, the 127 patterns, and each question's code, College Board ID, and description |
-| `extracted/` | The questions extracted from the two PDF exports, the glyph sprite their math draws from, and raster figures |
+| `extracted/` | The questions extracted from the PDF exports, the glyph sprite their math draws from, and raster figures |
 | `mathtype.tsv` | LaTeX for the raster equations in older items (keyed by image hash) |
 | `overrides.json` | One multi-answer grid-in, and 15 spots where the PDF printed "Math output error" instead of the math (restored from the surrounding text) |
 | `teach-math.json`, `teach-rw.json` | The teaching note for each pattern |
+
+### Refreshing with newer questions
+
+The bank started from two exports of every Hard question (246 Math, 235 Reading and Writing). Later the College Board released 270 newer questions (120 Math, 150 Reading and Writing). Only their Hard ones could join a Hard-only bank, and each was compared with the bank's question for the same pattern:
+
+- **Replaced (24).** Where a newer question tests the same thing as an existing one and better reflects the current test (or a more representative version of the pattern), it took the old question's place and code: M32a, M38a, M39a, M50b, R1c, R3a, R4a, R5a, R5d, R6d, R8c, R10a, R11b, R20a, R26a, R30b, R34b, R35a, R38a, R38f, R39a, R41b, R46a, R49f.
+- **Added (3).** Newer questions that test a version of a pattern the bank didn't cover: R2e (two concepts whose contrast hides a dependence), R13e (weighing three explanations against several findings), R25b (a critic's framework applied to a novel excerpt).
+- **Kept.** Everything else: where the old question was as good or better, or the newer one repeats what the bank already has, nothing changed.
+
+Progress on a replaced question stays in the answer history (the daily counts and streak) but no longer shows in the bank or the topic stats, since that question is gone; the newer one starts fresh.
 
 ### Re-extracting from the PDFs
 
 The PDFs are College Board question bank exports (Chrome prints run through Ghostscript). Body text is Type 3 fonts, math is MathJax output turned into vector paths, and figures are vector drawings, so `scripts/extract/` interprets each page's content stream directly instead of using text extraction. Math is kept as the exact glyph outlines (deduplicated into one sprite) and laid out inline at the right baseline, so it looks the same as in the College Board's rendering.
 
+Each pair of exports is interpreted and laid out on its own with the same taxonomy (each run finds the questions its PDFs hold and reports the rest as missing), then `merge.py` puts the bank together in taxonomy order, taking each question from the first output that has it:
+
 ```bash
 pip install pypdf fonttools pillow
 python scripts/extract/interpret_all.py SAT_Math.pdf SAT_RW.pdf /tmp/sat-cache
+python scripts/extract/interpret_all.py new_math_questions.pdf new_rw_questions.pdf /tmp/sat-cache-new
 python scripts/extract/layout.py /tmp/sat-cache data/taxonomy.txt /tmp/sat-out
-cp /tmp/sat-out/questions.json /tmp/sat-out/glyphs.svg data/extracted/
-rm -rf data/extracted/img && cp -r /tmp/sat-out/img data/extracted/img
+python scripts/extract/layout.py /tmp/sat-cache-new data/taxonomy.txt /tmp/sat-out-new
+python scripts/extract/merge.py data/taxonomy.txt data/extracted /tmp/sat-out /tmp/sat-out-new
 ```
 
-`layout.py` writes `report.txt` with a line per question and any warnings (missing sections, untranscribed images, stray pieces). `preview.py` renders extracted questions to a plain HTML page for checking against the PDF.
+`layout.py` writes `report.txt` with a line per question and any warnings (missing sections, untranscribed images, stray pieces such as a fraction bar left on the wrong line). `preview.py` renders extracted questions to a plain HTML page for checking against the PDF. No question uses a raster image today (every one in the PDFs is transcribed in `mathtype.tsv` or drawn as a vector figure), so `data/extracted/img` is only a fallback.
 
 ## Checks
 

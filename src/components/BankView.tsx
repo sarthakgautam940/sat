@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { IconArrowLeft, IconBookmark, IconCheck, IconX } from "./icons";
-import { byId, label, sections, type SectionKey } from "@/lib/bank";
+import { byId, label, sections, TOTAL, type SectionKey } from "@/lib/bank";
 import { shade, TARGET } from "@/lib/engine";
 import { BANK_ORDER, scopeHref } from "@/lib/scope";
 import { useHydrated, useStore, type State } from "@/lib/store";
@@ -57,7 +57,7 @@ export function BankView() {
         <div>
           <h1 className="title">Question bank</h1>
           <p className="subtitle">
-            {counts.mastered} of 481 mastered{counts.started ? `, ${counts.started} still to get right` : ""}. A question is mastered once you get it right on the first try, and its tile turns solid white. The corner shows how your last try went.
+            {counts.mastered} of {TOTAL} mastered{counts.started ? `, ${counts.started} still to get right` : ""}. A question is mastered once you get it right on the first try, and its tile turns solid white. The corner shows how your last try went.
           </p>
         </div>
         <div className="seg" role="group" aria-label="Section">

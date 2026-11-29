@@ -152,9 +152,13 @@ def parse_cmap(data: bytes) -> dict[int, str]:
     out: dict[int, str] = {}
     text = data.decode("latin1")
 
-    def hexs(h):
+    def even(h):
+        # the PDF spec: a hex string with an odd number of digits ends in an implied 0
         h = h.strip("<>")
-        return bytes.fromhex(h).decode("utf-16-be", errors="replace")
+        return h + "0" if len(h) % 2 else h
+
+    def hexs(h):
+        return bytes.fromhex(even(h)).decode("utf-16-be", errors="replace")
 
     for block in re.findall(r"beginbfchar(.*?)endbfchar", text, re.S):
         for a, b in re.findall(r"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]*)>", block):
@@ -167,7 +171,7 @@ def parse_cmap(data: bytes) -> dict[int, str]:
                 for i, it in enumerate(items):
                     out[lo + i] = hexs(it)
             else:
-                base = bytes.fromhex(dst.strip("<>"))
+                base = bytes.fromhex(even(dst))
                 n = int.from_bytes(base, "big")
                 for c in range(lo, hi + 1):
                     v = n + (c - lo)
