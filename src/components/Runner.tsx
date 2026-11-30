@@ -51,6 +51,10 @@ type Result = {
   key?: string;
   /** a retry that turned the earlier miss green in stats */
   fixed?: boolean;
+  /** a reopened grid-in miss that was fixed: what was typed the first time */
+  firstTyped?: string;
+  /** a reopened first try that an earlier version of the grader refused */
+  regraded?: boolean;
 };
 type Tally = { answered: number; correct: number; mastered: number };
 
@@ -234,7 +238,8 @@ function Session({ scope }: { scope: Scope }) {
             // right, or a miss already fixed: show it solved (an earlier wrong pick stays red)
             if (fixed) setTries([last.response]);
             const right = last.ok ? last.response : q.type === "mc" ? (q.answer as string) : (q.answer as string[])[0];
-            setResult({ ok: true, response: right, before: c, after: c, mastered: false, ms: last.ms, past: info, how: last.ok ? "first" : "retry", key, fixed });
+            const firstTyped = fixed && q.type !== "mc" ? last.response : undefined;
+            setResult({ ok: true, response: right, before: c, after: c, mastered: false, ms: last.ms, past: info, how: last.ok ? "first" : "retry", key, fixed, firstTyped, regraded: !!mark?.regraded });
             setShowWhy(false);
             setPhase("feedback");
             window.scrollTo({ top: 0 });
@@ -643,7 +648,7 @@ function Session({ scope }: { scope: Scope }) {
                           Check
                         </button>
                       ) : null}
-                      <p className="muted gridhelp">Type a whole number, a fraction like 7/2, or a decimal like 3.5. Negative answers start with a minus sign.</p>
+                      <p className="muted gridhelp">Type a whole number, a fraction like 7/2, or a decimal like 3.5, in up to 5 characters (6 with a minus sign), as on the test. A decimal too long to fit can be rounded or cut off but must fill the box: for 2/3, .6667 or 0.666.</p>
                     </form>
                   )}
                 </div>
@@ -880,12 +885,13 @@ function resultNote(result: Result, correctText: string, studied: boolean): stri
   if (result.how === "first") {
     const study = studied ? ` ${STUDY}` : "";
     if (!result.past) return `${standing(c)}${study}`;
-    const when = `You answered this ${result.past.ago}.`;
+    const when = `You answered this ${result.past.ago}.${result.regraded ? " An earlier version of the answer checker refused this answer; it counts as a right first try now." : ""}`;
     return c >= TARGET ? `${when} Mastered.${study}` : `${when} ${standing(c)}${study} ${countsAgain(result.past)}`;
   }
   if (result.how === "retry") {
     const stats = studied ? STUDY : result.fixed ? "Fixed, so that miss counts as right in your stats." : "The answer was revealed last time, so that miss still counts.";
-    if (result.past) return `${stats} ${countsAgain(result.past)}`;
+    const typed = result.firstTyped ? ` Your first try was ${result.firstTyped}; the box shows an accepted answer.` : "";
+    if (result.past) return `${stats}${typed} ${countsAgain(result.past)}`;
     return `${stats} Mastery needs a clean first try, so it comes back after ${MISS_GAP} other questions for one.`;
   }
   if (result.how === "practice") {

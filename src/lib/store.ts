@@ -47,9 +47,10 @@ export type SavedSession = { scope: Scope; engine: Engine; startedAt: number; an
 /**
  * How a recorded first try turned out in the end, keyed by its log row ("time|id"). A miss
  * fixed later without revealing the answer counts as right in stats; one marked for study
- * counts as a miss whatever happened. Mastery never reads these: it only counts clean first tries.
+ * counts as a miss whatever happened. Mastery only counts clean first tries; the one mark it
+ * reads is regraded: a first try the grader wrongly refused, which was a clean first try.
  */
-export type Mark = { fixed?: 1; revealed?: 1; study?: 0 | 1; at: number };
+export type Mark = { fixed?: 1; revealed?: 1; study?: 0 | 1; regraded?: 1; at: number };
 
 export type State = {
   v: 1;

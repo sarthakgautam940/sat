@@ -13,6 +13,8 @@ export type QMeta = {
   type: "mc" | "spr";
   domain: string;
   skill: string;
+  /** a grid-in's accepted answers (the College Board's list) */
+  accept?: string[];
 };
 
 export type Sub = { n: number; key: string; name: string; qs: string[] };

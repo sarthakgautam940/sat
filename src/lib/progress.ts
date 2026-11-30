@@ -32,12 +32,20 @@ export function rowKey(row: LogRow): string {
 }
 
 /**
+ * Whether a first try was right: as graded then, or on a later check after the grader was
+ * corrected (a grid-in answer it used to refuse). A regraded first try is a clean first try.
+ */
+export function firstTryOk(ok: boolean, mark?: Mark): boolean {
+  return ok || !!mark?.regraded;
+}
+
+/**
  * Whether a first try counts as right in stats (accuracy, the green or red mark, the Missed
  * list): right and not marked for study, or wrong but fixed later without revealing the answer.
  */
 export function countsRight(ok: boolean, mark?: Mark): boolean {
   if (mark?.study) return false;
-  return ok || (!!mark?.fixed && !mark?.revealed);
+  return firstTryOk(ok, mark) || (!!mark?.fixed && !mark?.revealed);
 }
 
 /**
@@ -55,7 +63,7 @@ export function applyAttempt(prev: QS, ok: boolean, mode: string, at: number, ma
     q.w += 1;
     q.lw = 1;
   }
-  if (ok) {
+  if (firstTryOk(ok, mark)) {
     if (mode === "harden" && q.c >= TARGET) {
       q.h = at;
     } else {
@@ -85,16 +93,35 @@ export function replayLog(log: LogRow[], marks: Record<string, Mark> = {}): Reco
 
 /** Note how a first try turned out (fixed, revealed, marked for study) and update its question. */
 export function setMark(key: string, change: Partial<Omit<Mark, "at">>) {
-  const id = key.slice(key.indexOf("|") + 1);
+  setMarks([key], change);
+}
+
+function setMarks(keys: string[], change: Partial<Omit<Mark, "at">>) {
   update((s) => {
     const marks = { ...(s.marks ?? {}) };
-    marks[key] = { ...marks[key], ...change, at: Date.now() };
+    const at = Date.now();
+    for (const key of keys) marks[key] = { ...marks[key], ...change, at };
     s.marks = marks;
-    let q: QS = { c: 0, n: 0, w: 0, t: 0 };
-    for (const row of s.log) if (row[1] === id) q = applyAttempt(q, row[2] === 1, row[5], row[0], marks[rowKey(row)]);
-    const old = s.q[id];
-    s.q[id] = { ...q, ...(old?.bm ? { bm: 1 as const } : {}), ...(old?.bt ? { bt: old.bt } : {}) };
+    for (const id of new Set(keys.map((key) => key.slice(key.indexOf("|") + 1)))) {
+      let q: QS = { c: 0, n: 0, w: 0, t: 0 };
+      for (const row of s.log) if (row[1] === id) q = applyAttempt(q, row[2] === 1, row[5], row[0], marks[rowKey(row)]);
+      const old = s.q[id];
+      s.q[id] = { ...q, ...(old?.bm ? { bm: 1 as const } : {}), ...(old?.bt ? { bt: old.bt } : {}) };
+    }
   });
+}
+
+/**
+ * Check past first tries again with the current grader, so a fix to the grader also fixes
+ * answers it wrongly refused before: each such try is marked regraded, which counts it as a
+ * clean first try (mastery included) on every device. Returns how many were regraded.
+ */
+export function regradeAnswers(state: State, accepts: (id: string, response: string) => boolean): number {
+  const keys = state.log
+    .filter((row) => row[2] === 0 && typeof row[4] === "string" && row[4] !== "" && !state.marks?.[rowKey(row)]?.regraded && accepts(row[1], row[4]))
+    .map(rowKey);
+  if (keys.length) setMarks(keys, { regraded: 1 });
+  return keys.length;
 }
 
 export function toggleBookmark(id: string) {
@@ -128,7 +155,8 @@ export type Readiness = {
  */
 export function readiness(state: State, now: number): Readiness {
   const tries = new Map<string, LastTry>();
-  state.log.forEach(([at, id, ok, ms, response], index) => tries.set(id, { index, at, ok: ok === 1, response, ms }));
+  const marks = state.marks ?? {};
+  state.log.forEach(([at, id, ok, ms, response], index) => tries.set(id, { index, at, ok: firstTryOk(ok === 1, marks[`${at}|${id}`]), response, ms }));
   const total = state.log.length;
   const left = (t: LastTry) => Math.max(0, t.at + READY_AFTER_MS - now);
   return {

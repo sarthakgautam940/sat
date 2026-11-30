@@ -72,6 +72,8 @@ for (const q of questions) {
   const type = q.choices.length ? "mc" : "spr";
   if (type === "mc" && !/^[A-D]$/.test(q.answer)) throw new Error(`bad answer ${q.code} ${q.answer}`);
   if (type === "spr" && !q.answer) throw new Error(`missing answer ${q.code}`);
+  // the answer box holds 5 characters (6 with a minus sign), as on the test
+  if (type === "spr" && !acceptList(q.answer).some((a) => a.length <= (a.startsWith("-") ? 6 : 5))) throw new Error(`no answer fits the box ${q.code} ${q.answer}`);
   const out = {
     id: q.id,
     code: q.code,
@@ -92,6 +94,8 @@ for (const q of questions) {
     type,
     domain: q.meta.domain,
     skill: q.meta.skill,
+    // grid-ins carry their accepted answers so past answers can be checked again
+    ...(type === "spr" ? { accept: acceptList(q.answer) } : {}),
   });
 }
 

@@ -4,6 +4,7 @@ import "katex/dist/katex.min.css";
 import "./globals.css";
 import { GlyphSprite } from "@/components/Content";
 import { JumpDialog } from "@/components/JumpDialog";
+import { Regrader } from "@/components/Regrader";
 import { SyncAgent } from "@/components/SyncAgent";
 
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" });
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <GlyphSprite />
         <JumpDialog />
         <SyncAgent />
+        <Regrader />
         {children}
       </body>
     </html>
