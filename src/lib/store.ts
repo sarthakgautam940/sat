@@ -40,7 +40,7 @@ export type Settings = {
   calcWidth: number;
 };
 
-export type Scope = { kind: "all" | "section" | "category" | "sub" | "missed" | "bookmarked" | "harden" | "custom"; value?: string; label: string; start?: string };
+export type Scope = { kind: "all" | "section" | "category" | "sub" | "missed" | "bookmarked" | "harden" | "custom" | "lockin"; value?: string; label: string; start?: string };
 
 export type SavedSession = { scope: Scope; engine: Engine; startedAt: number; answered: number; correct: number };
 

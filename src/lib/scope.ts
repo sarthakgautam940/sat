@@ -1,4 +1,5 @@
 import { TARGET } from "./engine";
+import { dayIds } from "./lockin";
 import { questions, sections, subByKey, subKeyOf, type QMeta } from "./bank";
 import type { Scope, State } from "./store";
 import type { Mode } from "./progress";
@@ -38,6 +39,8 @@ export function scopeLabel(kind: Scope["kind"], value?: string): string {
       return "Bookmarked";
     case "harden":
       return "Final check";
+    case "lockin":
+      return `Lock-in day ${value ?? ""}`.trim();
     default:
       return "Practice";
   }
@@ -92,6 +95,9 @@ export function poolFor(scope: Scope, state: State): string[] {
       break;
     case "harden":
       list = ORDER.filter((q) => (p(q.id)?.c ?? 0) >= TARGET && !p(q.id)?.h).sort((a, b) => (p(b.id)?.w ?? 0) - (p(a.id)?.w ?? 0));
+      break;
+    case "lockin":
+      list = dayIds(Number(scope.value)).map((id) => byIdMeta.get(id)).filter((q): q is QMeta => !!q);
       break;
     case "custom":
       list = (scope.value ?? "").split(",").map((id) => questions.find((q) => q.id === id)).filter((q): q is QMeta => !!q);

@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconChart, IconGrid, IconSettings } from "./icons";
+import { IconChart, IconCheck, IconGrid, IconSettings } from "./icons";
 import { useStore } from "@/lib/store";
 import { useNow } from "@/lib/useNow";
 import { dayKey, daysBetween, formatDay } from "@/lib/dates";
 
 const NAV = [
   { href: "/", label: "Question bank", icon: IconGrid },
+  { href: "/lockin/", label: "Lock-in", icon: IconCheck },
   { href: "/stats/", label: "Stats", icon: IconChart },
   { href: "/settings/", label: "Settings", icon: IconSettings },
 ];
