@@ -768,5 +768,15 @@
     ],
     "desmos": null,
     "trap": "Saying the interval contains a given share of individual values."
+  },
+  "m78": {
+    "what": "The 25 hardest-style problems from a 750+ prep set: variations of the hardest questions on the 2024 and 2025 SATs.",
+    "how": [
+      "Expect the I, II, III format: test each statement on its own and rule them out one at a time.",
+      "Use Desmos for regressions, systems, and anything with a table; do the algebra on paper where constants are involved.",
+      "Look for the structure first (factored form, symmetry, scale factor), then compute."
+    ],
+    "desmos": "Graph both sides of an equation, or use sliders for constants, to check what must be true.",
+    "trap": "Missing the one condition that makes a statement true only sometimes (it must be true, not could be true)."
   }
 }

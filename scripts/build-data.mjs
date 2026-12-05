@@ -13,7 +13,12 @@ const src = path.join(root, "data", "extracted");
 const pub = path.join(root, "public", "data");
 const gen = path.join(root, "src", "generated");
 
-const questions = JSON.parse(fs.readFileSync(path.join(src, "questions.json"), "utf8"));
+// the extracted bank, then questions written by hand (data/destroyed.json: the 25-problem
+// challenge set, with LaTeX in "tex" items)
+const questions = [
+  ...JSON.parse(fs.readFileSync(path.join(src, "questions.json"), "utf8")),
+  ...JSON.parse(fs.readFileSync(path.join(root, "data", "destroyed.json"), "utf8")),
+];
 const teach = {
   ...JSON.parse(fs.readFileSync(path.join(root, "data", "teach-math.json"), "utf8")),
   ...JSON.parse(fs.readFileSync(path.join(root, "data", "teach-rw.json"), "utf8")),

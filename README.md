@@ -1,6 +1,6 @@
 # SAT Bank
 
-A mastery question bank for the hardest SAT questions: 246 Math and 238 Reading and Writing, every one exactly as the College Board question bank exports it (same wording, math, tables, and figures), organized into 127 patterns. 27 of them come from a later College Board release of newer questions (see [Where the content comes from](#where-the-content-comes-from)). A question is mastered once you get it right on the first try.
+A mastery question bank for the hardest SAT questions: 271 Math and 238 Reading and Writing, every one exactly as the College Board question bank exports it (same wording, math, tables, and figures), organized into 128 patterns. The last Math topic, Getting destroyed by SAT math, is 25 extra questions written by hand from a challenge set (`data/destroyed.json`, with their own explanations). 27 of them come from a later College Board release of newer questions (see [Where the content comes from](#where-the-content-comes-from)). A question is mastered once you get it right on the first try.
 
 ## Run it
 
